@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0d7a6f">
+<title>EMS Patient Care Note Writer — KAUST Health</title>
+<style>
+:root{
+  --ink:#13272b;
+  --muted:#5c7276;
+  --faint:#93a6a9;
+  --line:#d8e2e3;
+  --bg:#f2f6f6;
+  --card:#ffffff;
+  --teal:#0d7a6f;
+  --teal-soft:#e3f2f0;
+  --teal-line:#a8d8d1;
+  --danger:#b03030;
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:rgba(13,122,111,.15)}
+body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:24px 16px 60px}
+.container{max-width:780px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.subtitle{font-size:13px;color:var(--muted);margin-top:2px}
+.tab-row{display:flex;gap:8px;margin:14px 0}
+.tab{flex:1;padding:12px;border-radius:var(--radius);border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);font-family:inherit;transition:.15s}
+.tab.active{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+.step-title{font-size:12px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:500}
+input,select,textarea{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%235c7276' stroke-width='1.8' fill='none'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,122,111,.12)}
+textarea{resize:vertical;min-height:48px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:9px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px;color:var(--muted);font-family:inherit;min-height:38px}
+.chip:hover{border-color:var(--teal)}
+.chip.selected{background:var(--teal-soft);border-color:var(--teal);color:var(--teal);font-weight:600}
+.toggle-row{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;font-size:14px;font-weight:600;color:var(--ink)}
+.toggle-row input{width:18px;height:18px;accent-color:var(--teal);cursor:pointer}
+.check-inline{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none;font-weight:500}
+.check-inline input{width:16px;height:16px;accent-color:var(--teal);cursor:pointer}
+.vs-round{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;background:#fbfdfd}
+.vs-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.vs-label{font-size:12px;font-weight:700;color:var(--teal)}
+.vs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.vs-grid label{font-size:12px;margin-bottom:2px}
+.vs-grid input{font-size:13px;padding:6px 8px}
+.remove-vs{background:none;border:none;cursor:pointer;color:var(--faint);font-size:20px;line-height:1;padding:0 4px;font-family:inherit}
+.remove-vs:hover{color:var(--danger)}
+.add-btn{display:inline-flex;align-items:center;gap:6px;padding:11px 18px;min-height:44px;border-radius:10px;border:1.5px dashed var(--teal-line);background:none;cursor:pointer;font-size:15px;font-weight:600;color:var(--teal);font-family:inherit;margin-top:4px}
+.add-btn:hover{background:var(--teal-soft)}
+.gen-btn{width:100%;padding:16px;min-height:52px;border-radius:12px;border:none;background:var(--teal);color:#fff;font-size:17px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:4px}
+.gen-btn:hover{background:#0a635a}
+.output-box{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;font-size:14px;line-height:1.8;white-space:pre-wrap;word-break:break-word;margin-bottom:12px;min-height:80px;font-family:Consolas,Menlo,monospace}
+.act-row{display:flex;gap:10px;align-items:center}
+.act-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:15px;font-weight:600;color:var(--muted);font-family:inherit}
+.act-btn:hover{border-color:var(--teal);color:var(--teal)}
+.act-btn.copied{border-color:var(--teal);color:var(--teal);background:var(--teal-soft)}
+.hidden{display:none}
+#output-wrap{margin-top:18px}
+.clear-btn{background:none;border:none;color:var(--faint);font-size:13px;cursor:pointer;font-family:inherit;text-decoration:underline;padding:4px}
+.clear-btn:hover{color:var(--danger)}
+
+@media print{
+  body{background:#fff;padding:0}
+  body *{visibility:hidden}
+  #print-area,#print-area *{visibility:visible}
+  #print-area{position:absolute;left:0;top:0;width:100%;padding:24px;font-family:Georgia,serif;display:block!important}
+  #print-area h2{font-size:17px;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:4px}
+  #print-area .p-meta{font-size:11px;color:#555;margin-bottom:20px}
+  #print-area pre{white-space:pre-wrap;word-break:break-word;font-family:"Courier New",monospace;font-size:12.5px;line-height:1.8}
+  #print-area .sig{margin-top:56px;display:flex;justify-content:space-between;font-size:12px}
+  #print-area .sig div{border-top:1px solid #888;padding-top:6px;width:42%}
+}
+@media(max-width:640px){
+  body{padding:14px 10px 80px}
+  .grid2,.grid3,.grid4{grid-template-columns:1fr 1fr}
+  .vs-grid{grid-template-columns:1fr 1fr}
+  .step{padding:14px}
+  h1{font-size:19px}
+  .tab{padding:12px 6px;font-size:13.5px}
+  .act-row{flex-wrap:wrap}
+  .act-btn{flex:1 1 45%}
+  .output-box{font-size:13.5px}
+}
+@media(max-width:400px){
+  .grid3,.grid4{grid-template-columns:1fr 1fr}
+  .chips{gap:6px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div>
+    <h1>EMS Patient Care Note Writer</h1>
+    <div class="subtitle">Matched to your KAUST Health documentation style &middot; works offline &middot; <strong style="color:var(--teal)">v8 &middot; iPhone-ready</strong></div>
+  </div>
+</header>
+
+<div class="tab-row">
+  <button class="tab active" id="tab-911" onclick="setType('911')">&#128657; 911 / Medical Assistance</button>
+  <button class="tab" id="tab-transfer" onclick="setType('transfer')">&#127973; Interfacility Transfer</button>
+</div>
+
+<div class="step">
+  <div class="step-title">Call &amp; unit</div>
+  <div class="grid3">
+    <div><label>Unit</label><select id="unit"></select></div>
+    <div><label>Call source</label>
+      <select id="callsource">
+        <option value="dispatch">Dispatch</option>
+        <option value="911">911</option>
+        <option value="ccc">CCC</option>
+        <option value="er">ER charge nurse</option>
+      </select>
+    </div>
+    <div><label>Time of call (optional)</label><input type="time" id="calltime"></div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-title">Patient &amp; location</div>
+  <div class="grid3" style="margin-bottom:10px">
+    <div><label>Age</label><input type="text" id="age" placeholder="e.g. 35, or 6 months"></div>
+    <div><label>Sex</label>
+      <select id="sex"><option value="male">Male</option><option value="female">Female</option></select>
+    </div>
+    <div><label>Position found</label>
+      <select id="position">
+        <option value="sitting">Sitting</option>
+        <option value="lying supine">Lying supine</option>
+        <option value="lying on his/her side">Lying on side</option>
+        <option value="standing">Standing</option>
+        <option value="walking">Walking / ambulatory</option>
+        <option value="held by parent">Held by parent</option>
+        <option value="in bed">In bed (ER)</option>
+      </select>
+    </div>
+  </div>
+  <div id="loc911">
+    <label>Location (building / house / area)</label>
+    <input type="text" id="location" list="loc-list" placeholder="e.g. G-3332, B-16 level 1, Harbor sport club, Al Khozama Hotel room 371">
+  </div>
+  <div id="locTransfer" class="hidden">
+    <div class="grid2">
+      <div><label>Patient location in ER</label><input type="text" id="erbed" placeholder="e.g. Bed 3, pediatric room, isolation room"></div>
+      <div><label>Receiving facility</label><input type="text" id="recvFacility" list="dest-list" placeholder="e.g. IMC main, Dr.Erfan Hospital"></div>
+    </div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-title">Level of consciousness &amp; chief complaint</div>
+  <div class="grid2" style="margin-bottom:10px">
+    <div><label>LOC</label>
+      <select id="loc">
+        <option value="conscious and oriented to time, place and person">Conscious &amp; oriented x3</option>
+        <option value="alert and oriented">Alert and oriented</option>
+        <option value="confused but oriented to surroundings">Confused but oriented</option>
+        <option value="confused and disoriented">Confused and disoriented</option>
+        <option value="responsive to verbal stimuli">Responsive to verbal</option>
+        <option value="responsive to painful stimuli">Responsive to pain</option>
+        <option value="unresponsive">Unresponsive</option>
+      </select>
+    </div>
+    <div><label>GCS (/15)</label><input type="number" id="gcs" value="15" min="3" max="15"></div>
+  </div>
+  <div class="chips" id="cc-chips"></div>
+  <div class="grid2">
+    <div><label>Chief complaint</label><input type="text" id="cc" placeholder="Type or select above"></div>
+    <div><label>Since / duration</label><input type="text" id="cc-since" placeholder="e.g. since yesterday, 2 days ago, 30 min before calling"></div>
+  </div>
+</div>
+
+<div class="step">
+  <label class="toggle-row">
+    <input type="checkbox" id="opqrst-toggle" onchange="toggleBlock('opqrst-body','opqrst-toggle')">
+    Include OPQRST pain assessment
+  </label>
+  <div id="opqrst-body" class="hidden" style="margin-top:12px">
+    <div class="grid2">
+      <div><label>O — Onset</label><input type="text" id="o_onset" placeholder="sudden / gradual, activity at onset"></div>
+      <div><label>P — Provocation / palliation</label><input type="text" id="p_prov" placeholder="what worsens or relieves it"></div>
+      <div><label>Q — Quality</label><input type="text" id="q_qual" placeholder="sharp, dull, crushing, burning"></div>
+      <div><label>R — Radiation</label><input type="text" id="r_rad" placeholder="radiates to arm, jaw, back"></div>
+      <div><label>S — Severity (0–10)</label><input type="number" id="s_sev" min="0" max="10" placeholder="e.g. 4"></div>
+      <div><label>T — Time / duration</label><input type="text" id="t_time" placeholder="started 2 hours ago, constant"></div>
+    </div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-title">Physical assessment</div>
+  <div class="grid3" style="margin-bottom:10px">
+    <div><label>Airway</label>
+      <select id="airway">
+        <option value="patent clear">Patent, clear</option>
+        <option value="maintained with adjunct (OPA)">Maintained with OPA</option>
+        <option value="maintained with adjunct (NPA)">Maintained with NPA</option>
+        <option value="secured (intubated)">Secured (intubated)</option>
+        <option value="compromised">Compromised</option>
+      </select>
+    </div>
+    <div><label>Breathing</label>
+      <select id="breathing">
+        <option value="normally without effort">Normal, without effort</option>
+        <option value="with labored effort">Labored</option>
+        <option value="shallow with reduced effort">Shallow</option>
+        <option value="assisted with BVM">Assisted with BVM</option>
+        <option value="absent">Absent</option>
+      </select>
+    </div>
+    <div><label>Lung sounds</label>
+      <select id="lungs">
+        <option value="clear both sides">Clear both sides</option>
+        <option value="wheezing bilaterally">Wheezing bilateral</option>
+        <option value="crackles noted">Crackles</option>
+        <option value="diminished">Diminished</option>
+        <option value="not assessed">Not assessed</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid3">
+    <div><label>Abdomen</label>
+      <select id="abdomen">
+        <option value="lax and soft">Lax and soft</option>
+        <option value="soft with tenderness">Soft, tender</option>
+        <option value="rigid">Rigid</option>
+        <option value="not assessed">Not assessed</option>
+      </select>
+    </div>
+    <div><label>Pupils</label>
+      <select id="pupils">
+        <option value="equal and reactive">Equal and reactive</option>
+        <option value="equal but sluggish">Equal, sluggish</option>
+        <option value="unequal">Unequal</option>
+        <option value="not assessed">Not assessed</option>
+      </select>
+    </div>
+    <div><label>Skin</label>
+      <select id="skin">
+        <option value="color and condition both normal">Normal color &amp; condition</option>
+        <option value="warm, dry, and clear CTC">Warm, dry, clear CTC</option>
+        <option value="pale, cool and diaphoretic">Pale, cool, diaphoretic</option>
+        <option value="flushed and sweaty">Flushed, sweaty</option>
+        <option value="cyanotic">Cyanotic</option>
+      </select>
+    </div>
+  </div>
+  <div style="margin-top:10px">
+    <label>On examination / injuries found (optional)</label>
+    <textarea id="exam" placeholder="e.g. slight swelling on head, no bleeding. PMS good in all extremities. No neck or back pain."></textarea>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-title">History (SAMPLE)</div>
+  <div style="margin-bottom:10px">
+    <label class="check-inline"><input type="checkbox" id="medfree" checked> Patient medically free and not taking any medication</label>
+  </div>
+  <div class="grid2">
+    <div id="pmh-wrap" class="hidden"><label>Past medical history</label><textarea id="p_pmh" placeholder="e.g. asthma, seizure and taking medication, angioplasty 1 year ago"></textarea></div>
+    <div id="meds-wrap" class="hidden"><label>Medications</label><textarea id="m_meds" placeholder="e.g. taking his seizure medication, took paracetamol 8 hours ago"></textarea></div>
+    <div><label>Allergies</label><input type="text" id="a_allergy" value="No known allergies"></div>
+    <div><label>Last meal / oral intake</label><input type="text" id="l_oral" placeholder="e.g. last night, 6 hours before arrival"></div>
+  </div>
+  <div style="margin-top:10px">
+    <label>Events / story (according to patient, family, bystanders...)</label>
+    <textarea id="e_events" placeholder="e.g. According to his father, the patient fell down from the sofa 2 hours ago and vomited 1 episode."></textarea>
+  </div>
+  <div class="grid2" style="margin-top:10px">
+    <label class="check-inline"><input type="checkbox" id="no-lossvomit"> Patient did not lose consciousness or vomit</label>
+    <label class="check-inline"><input type="checkbox" id="no-neckback"> No neck pain, no back pain</label>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-title">Interventions</div>
+  <div class="chips" id="iv-chips"></div>
+  <label>Details / medications given / other (optional)</label>
+  <textarea id="iv-other" placeholder="e.g. Ice packs applied over forehead. Left wrist bandaged. O2 via simple face mask per Dr. order."></textarea>
+</div>
+
+<div class="step">
+  <div class="step-title">Vital signs</div>
+  <div id="vs-container"></div>
+  <button class="add-btn" onclick="addVS()">+ Add V/S reading</button>
+</div>
+
+<div class="step">
+  <div class="step-title">Outcome &amp; transport</div>
+  <div class="grid3" style="margin-bottom:10px">
+    <div><label>Outcome</label>
+      <select id="outcome" onchange="outcomeChanged()">
+        <option value="transported">Transported</option>
+        <option value="refusal">Refused transport</option>
+        <option value="standdown">Stand down / cancelled</option>
+      </select>
+    </div>
+    <div id="dest-wrap"><label>Destination</label><input type="text" id="dest" list="dest-list" value="KH"></div>
+    <div id="method-wrap"><label>Loaded by</label>
+      <select id="transport">
+        <option value="placed on the stretcher and loaded inside the ambulance">Stretcher</option>
+        <option value="loaded to the ambulance by backboard and stretcher">Backboard + stretcher</option>
+        <option value="loaded on the stair chair and rolled to the ambulance">Stair chair</option>
+        <option value="walked to the ambulance escorted by the crew">Walked, escorted</option>
+        <option value="brought to the ambulance">Brought to ambulance</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid3" id="transport-extra">
+    <div><label>Escort / companion (optional)</label><input type="text" id="escort" placeholder="e.g. his mother, her husband"></div>
+    <div><label>Handed over to</label><input type="text" id="handover" value="ER staff"></div>
+    <div><label>Condition at handover</label>
+      <select id="cond">
+        <option value="in good condition">Good condition</option>
+        <option value="in stable condition">Stable condition</option>
+        <option value="in the same condition">Same condition</option>
+        <option value="condition improved">Improved</option>
+        <option value="condition deteriorating">Deteriorating</option>
+      </select>
+    </div>
+  </div>
+  <div style="margin-top:10px;display:flex;gap:20px;flex-wrap:wrap">
+    <label class="check-inline"><input type="checkbox" id="radio-endorse"> Case endorsed via radio to ER team</label>
+    <label class="check-inline"><input type="checkbox" id="back-service" checked> Back to service (10-29)</label>
+  </div>
+  <div id="refusal-wrap" class="hidden" style="margin-top:10px">
+    <label>Refusal details</label>
+    <textarea id="refusal-details" placeholder="e.g. Patient said he will go by his own car. We contacted the ER physician and he advised it was acceptable."></textarea>
+  </div>
+  <div id="standdown-wrap" class="hidden" style="margin-top:10px">
+    <label>Stand down details</label>
+    <textarea id="standdown-details" placeholder="e.g. Dispatch informed us to stand down, patient already on the way to KH-ER."></textarea>
+  </div>
+</div>
+
+<div class="step hidden" id="transfer-extra">
+  <div class="step-title">Transfer details</div>
+  <div class="grid2">
+    <div><label>Ordering / referring physician</label><input type="text" id="ref-doc" placeholder="e.g. Dr. Yasser"></div>
+    <div><label>Reason for transfer / diagnosis</label><input type="text" id="txf-reason" placeholder="e.g. cardiac abnormality, must be seen by cardiologist"></div>
+    <div><label>Accepted by (receiving physician)</label><input type="text" id="accept-doc" placeholder="e.g. Dr. Saad"></div>
+    <div><label>Crew configuration (optional)</label><input type="text" id="crew" placeholder="e.g. 2 nurses and one paramedic driver"></div>
+  </div>
+</div>
+
+<datalist id="dest-list"></datalist>
+<datalist id="loc-list"></datalist>
+
+<button class="gen-btn" onclick="generate()">Generate note</button>
+
+<div id="output-wrap" class="hidden">
+  <div class="step-title" style="margin:16px 0 8px">Generated note — edit freely before copying</div>
+  <div class="output-box" id="output-text" contenteditable="true" spellcheck="false"></div>
+  <div class="act-row">
+    <button class="act-btn" id="copy-btn" onclick="copyNote()">&#128203; Copy to clipboard</button>
+    <button class="act-btn" onclick="preparePrint();window.print()">&#128424; Print</button>
+    <button class="clear-btn" onclick="if(confirm('Clear all fields and start a new note?'))location.reload()">New note</button>
+  </div>
+</div>
+</div>
+
+
+<div id="print-area" style="display:none"></div>
+
+<script>
+var DEFAULTS = {
+  units: ["Medic 1","Medic 3","Medic 4","Medic 5"],
+  locs: ["G-","H-","P-","B-","ECC-1","ECC-2","Al Khozama Hotel","Garden Secondary School","Early Years East","Harbor sport club","Safaa stadium","Discovery building (cinema)","Security headquarters building"],
+  dests: ["KH","KH-ER","IMC main","IMC Jeddah","Dr.Erfan Hospital","FKH"],
+  ccs: ["Chest pain","Shortness of breath","Fever","Vomiting","Abdominal pain","Dizziness","Syncope / fainted","Seizure","Fall","MVA with injuries","Panic / anxiety episode","Back pain","Headache","Allergic reaction","Suicidal ideation"],
+  ivs: ["Ice packs applied","Wound cleaned and dressing applied","Bleeding controlled","Neck collar applied","Placed on backboard","SAM splint applied","Bandaged","O2 via nasal cannula","O2 via simple face mask","O2 via non-rebreather mask","Nebulization therapy","Cardiac monitor attached","IV access established","NS fluids given","CPR","AED applied","BVM ventilation"]
+};
+var noteType = '911';
+var vsRounds = [];
+var vsCounter = 0;
+var vsCache = {};
+
+function applySettings(){
+  var u = document.getElementById('unit');
+  u.innerHTML = DEFAULTS.units.map(function(x){return '<option>'+esc(x)+'</option>';}).join('');
+  document.getElementById('dest-list').innerHTML = DEFAULTS.dests.map(function(x){return '<option value="'+esc(x)+'">';}).join('');
+  document.getElementById('loc-list').innerHTML = DEFAULTS.locs.map(function(x){return '<option value="'+esc(x)+'">';}).join('');
+  document.getElementById('cc-chips').innerHTML = DEFAULTS.ccs.map(function(x){return '<button class="chip" onclick="setCC(this)">'+esc(x)+'</button>';}).join('');
+  document.getElementById('iv-chips').innerHTML = DEFAULTS.ivs.map(function(x){return '<button class="chip ivchip" onclick="this.classList.toggle(\'selected\')">'+esc(x)+'</button>';}).join('');
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function setType(t){
+  noteType = t;
+  document.getElementById('tab-911').classList.toggle('active', t==='911');
+  document.getElementById('tab-transfer').classList.toggle('active', t==='transfer');
+  document.getElementById('loc911').classList.toggle('hidden', t!=='911');
+  document.getElementById('locTransfer').classList.toggle('hidden', t!=='transfer');
+  document.getElementById('transfer-extra').classList.toggle('hidden', t!=='transfer');
+  if(t==='transfer'){
+    document.getElementById('callsource').value='er';
+    document.getElementById('position').value='in bed';
+    document.getElementById('handover').value='ER team';
+    if(vsRounds.length < 4){ while(vsRounds.length < 4) addVS(); }
+  }
+}
+function setCC(el){
+  var sel = el.classList.contains('selected');
+  document.querySelectorAll('#cc-chips .chip').forEach(function(c){c.classList.remove('selected');});
+  if(!sel){ el.classList.add('selected'); document.getElementById('cc').value = el.textContent; }
+  else { document.getElementById('cc').value=''; }
+}
+function toggleBlock(bodyId, cbId){
+  document.getElementById(bodyId).classList.toggle('hidden', !document.getElementById(cbId).checked);
+}
+function outcomeChanged(){
+  var o = document.getElementById('outcome').value;
+  document.getElementById('dest-wrap').classList.toggle('hidden', o!=='transported');
+  document.getElementById('method-wrap').classList.toggle('hidden', o!=='transported');
+  document.getElementById('transport-extra').classList.toggle('hidden', o!=='transported');
+  document.getElementById('refusal-wrap').classList.toggle('hidden', o!=='refusal');
+  document.getElementById('standdown-wrap').classList.toggle('hidden', o!=='standdown');
+  document.getElementById('radio-endorse').parentElement.classList.toggle('hidden', o!=='transported');
+}
+document.addEventListener('change', function(e){
+  if(e.target.id==='medfree'){
+    var free = e.target.checked;
+    document.getElementById('pmh-wrap').classList.toggle('hidden', free);
+    document.getElementById('meds-wrap').classList.toggle('hidden', free);
+  }
+});
+
+function addVS(){ saveVSValues(); vsRounds.push(++vsCounter); renderVS(); }
+function removeVS(id){
+  saveVSValues();
+  vsRounds = vsRounds.filter(function(x){return x!==id;});
+  delete vsCache[id];
+  renderVS();
+}
+function saveVSValues(){
+  vsRounds.forEach(function(id){
+    vsCache[id] = { t:v('vs-time-'+id), bp:v('vs-bp-'+id), hr:v('vs-hr-'+id), rr:v('vs-rr-'+id), spo2:v('vs-spo2-'+id), rbs:v('vs-rbs-'+id), temp:v('vs-temp-'+id) };
+  });
+}
+function renderVS(){
+  var c = document.getElementById('vs-container');
+  c.innerHTML = vsRounds.map(function(id,i){
+    var d = vsCache[id]||{};
+    return '<div class="vs-round">'
+      +'<div class="vs-head"><span class="vs-label">V/S reading '+(i+1)+'</span>'
+      +'<button class="remove-vs" onclick="removeVS('+id+')" title="Remove">&times;</button></div>'
+      +'<div style="margin-bottom:8px;max-width:150px"><label>Time (optional)</label><input type="time" id="vs-time-'+id+'" value="'+(d.t||'')+'"></div>'
+      +'<div class="vs-grid">'
+      +'<div><label>BP</label><input type="text" id="vs-bp-'+id+'" placeholder="132/74" value="'+(d.bp||'')+'"></div>'
+      +'<div><label>HR</label><input type="number" id="vs-hr-'+id+'" placeholder="68" value="'+(d.hr||'')+'"></div>'
+      +'<div><label>RR</label><input type="number" id="vs-rr-'+id+'" placeholder="16" value="'+(d.rr||'')+'"></div>'
+      +'<div><label>SPO2</label><input type="number" id="vs-spo2-'+id+'" placeholder="99" value="'+(d.spo2||'')+'"></div>'
+      +'<div><label>RBS</label><input type="number" id="vs-rbs-'+id+'" placeholder="118" value="'+(d.rbs||'')+'"></div>'
+      +'<div><label>Temp &deg;C</label><input type="number" step="0.1" id="vs-temp-'+id+'" placeholder="36.7" value="'+(d.temp||'')+'"></div>'
+      +'</div></div>';
+  }).join('');
+}
+function v(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+function getVS(){
+  return vsRounds.map(function(id){
+    return { t:v('vs-time-'+id), bp:v('vs-bp-'+id), hr:v('vs-hr-'+id), rr:v('vs-rr-'+id), spo2:v('vs-spo2-'+id), rbs:v('vs-rbs-'+id), temp:v('vs-temp-'+id) };
+  }).filter(function(x){ return x.bp||x.hr||x.rr||x.spo2||x.rbs||x.temp; });
+}
+function vsLine(x){
+  var p = [];
+  if(x.bp) p.push('BP : '+x.bp);
+  if(x.hr) p.push('HR : '+x.hr);
+  if(x.rr) p.push('RR : '+x.rr);
+  if(x.spo2) p.push('SPO2 : '+x.spo2);
+  if(x.rbs) p.push('RBS : '+x.rbs);
+  if(x.temp) p.push('Temp : '+x.temp);
+  var line = 'V/S       ' + p.join('     ');
+  if(x.t) line += '     ('+x.t+')';
+  return line;
+}
+function heShe(){ return v('sex')==='male' ? 'he' : 'she'; }
+function hisHer(){ return v('sex')==='male' ? 'his' : 'her'; }
+function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+function endDot(s){ s = s.trim(); if(!s) return ''; return /[.!?]$/.test(s) ? s : s + '.'; }
+
+function opqrstText(){
+  if(!document.getElementById('opqrst-toggle').checked) return '';
+  var parts = [];
+  if(v('o_onset')) parts.push('onset was '+v('o_onset'));
+  if(v('p_prov')) parts.push('provoked/relieved by '+v('p_prov'));
+  if(v('q_qual')) parts.push('described as '+v('q_qual'));
+  if(v('r_rad')) parts.push('radiating to '+v('r_rad'));
+  if(v('s_sev')) parts.push('pain score '+v('s_sev')+'/10');
+  if(v('t_time')) parts.push('duration: '+v('t_time'));
+  if(!parts.length) return '';
+  return 'Pain assessment: ' + parts.join(', ') + '.';
+}
+
+function generate(){
+  var age = v('age'), sex = v('sex'), pos = v('position'), loc = v('loc'), gcs = v('gcs');
+  var cc = v('cc'), ccSince = v('cc-since');
+  var airway = v('airway'), breathing = v('breathing'), lungs = v('lungs');
+  var abdomen = v('abdomen'), pupils = v('pupils'), skin = v('skin');
+  var exam = v('exam'), events = v('e_events'), allergy = v('a_allergy'), lastMeal = v('l_oral');
+  var medfree = document.getElementById('medfree').checked;
+  var pmh = v('p_pmh'), meds = v('m_meds');
+  var outcome = v('outcome'), dest = v('dest'), escort = v('escort'), handover = v('handover'), cond = v('cond');
+  var transportPhrase = v('transport');
+  var unit = v('unit'), callsource = v('callsource'), calltime = v('calltime');
+  var radioEnd = document.getElementById('radio-endorse').checked;
+  var backSvc = document.getElementById('back-service').checked;
+  var noLV = document.getElementById('no-lossvomit').checked;
+  var noNB = document.getElementById('no-neckback').checked;
+  var ivChips = Array.prototype.map.call(document.querySelectorAll('#iv-chips .chip.selected'), function(c){return c.textContent.trim();});
+  var ivOther = v('iv-other');
+  var vsList = getVS();
+  var opqrst = opqrstText();
+  var L = [];
+
+  var pt = (age?age:'[age]') + ' years old ' + sex + ' patient';
+  if(age && /month/i.test(age)) pt = age + ' old ' + sex + ' patient';
+  pos = pos.replace('his/her', hisHer());
+
+  if(noteType === '911'){
+    var open = '';
+    if(calltime) open += 'At ' + calltime + ' w'; else open += 'W';
+    if(callsource==='dispatch') open += 'e received a call from the dispatch for medical assistance';
+    else if(callsource==='911') open += 'e received a call from 911 for medical assistance';
+    else if(callsource==='ccc') open += 'e received a call from CCC for medical assistance';
+    else open += 'e received a call for medical assistance';
+    if(v('location')) open += ' in ' + v('location');
+    L.push(endDot(open));
+
+    var arr = 'Upon arrival we found ' + pt + ' ' + pos + ', ' + loc;
+    L.push(endDot(arr));
+
+    if(cc){
+      var ccLine = 'Patient complaining of ' + cc.toLowerCase();
+      if(ccSince) ccLine += ' ' + ccSince;
+      L.push(endDot(ccLine));
+    }
+
+    var assess = 'Airway ' + airway + ' and breathing ' + breathing + '. Lung sound ' + lungs + '. Abdomen ' + abdomen + '. Pupils ' + pupils + '. Skin ' + skin + '.';
+    if(gcs) assess += ' GCS : ' + gcs + '.';
+    L.push(assess);
+
+    var hist = [];
+    if(medfree) hist.push('Patient medically free and not taking any medication');
+    else {
+      if(pmh) hist.push('Patient has history of ' + pmh);
+      if(meds) hist.push('Patient ' + meds);
+    }
+    if(allergy) hist.push(allergy);
+    if(lastMeal) hist.push('Last meal was ' + lastMeal);
+    if(hist.length) L.push(hist.map(function(h){return endDot(h);}).join(' '));
+
+    if(events) L.push(endDot(events));
+    if(opqrst) L.push(opqrst);
+    if(exam) L.push(endDot('On examination : ' + exam));
+    var neg = [];
+    if(noLV) neg.push('Patient did not lose consciousness or vomit');
+    if(noNB) neg.push('No neck pain, no back pain');
+    if(neg.length) L.push(neg.map(endDot).join(' '));
+
+    var ivAll = ivChips.slice();
+    if(ivOther) ivAll.push(ivOther);
+    if(ivAll.length) L.push(endDot(ivAll.join('. ')));
+
+    if(vsList.length){
+      L.push('Vital signs obtained as shown below');
+      vsList.forEach(function(x){ L.push(vsLine(x)); });
+    }
+
+    if(outcome==='transported'){
+      var tr = 'Patient ' + transportPhrase;
+      if(escort) tr += ' with ' + escort;
+      if(dest) tr += ' and departed to ' + dest;
+      L.push(endDot(tr));
+      if(radioEnd) L.push('Case endorsed via radio to ER team.');
+      var ho = 'Patient handed over to ' + (handover||'ER staff');
+      if(dest && !/staff|team/i.test(handover)) ho += ' in ' + dest;
+      ho += ' ' + cond;
+      L.push(endDot(ho));
+    } else if(outcome==='refusal'){
+      L.push('Patient refused transportation by ambulance.');
+      if(v('refusal-details')) L.push(endDot(v('refusal-details')));
+      L.push('Patient signed the refusal form and we informed the ER.');
+    } else {
+      if(v('standdown-details')) L.push(endDot(v('standdown-details')));
+      else L.push('Dispatch informed us to stand down.');
+    }
+
+    var signoff = unit;
+    if(backSvc) signoff += ' , 10-29';
+    L.push(signoff);
+
+  } else {
+    var open2 = 'We received transfer request from ER for ' + pt;
+    if(cc) open2 += ' ' + (v('txf-reason') ? 'diagnosed with ' + v('txf-reason') : 'complaining of ' + cc.toLowerCase());
+    else if(v('txf-reason')) open2 += ' diagnosed with ' + v('txf-reason');
+    L.push(endDot(open2));
+
+    var chk = 'Patient checked in ER';
+    if(v('erbed')) chk += ' in ' + v('erbed');
+    chk += ', ' + loc + '. Airway ' + airway + ' and breathing ' + breathing + '. Lung sound ' + lungs + '. Abdomen ' + abdomen + '. Pupils ' + pupils + '. Skin ' + skin + '.';
+    if(gcs) chk += ' GCS : ' + gcs + '.';
+    L.push(chk);
+
+    var hist2 = [];
+    if(medfree) hist2.push('Patient medically free and not taking any medication');
+    else {
+      if(pmh) hist2.push('Patient has history of ' + pmh);
+      if(meds) hist2.push('Patient ' + meds);
+    }
+    if(allergy) hist2.push(allergy);
+    if(hist2.length) L.push(hist2.map(endDot).join(' '));
+
+    if(events) L.push(endDot(events));
+    if(opqrst) L.push(opqrst);
+
+    if(v('ref-doc')){
+      var rd = 'Patient seen by ' + v('ref-doc') + ' who requested to transfer the patient to ' + (v('recvFacility')||'[receiving facility]');
+      L.push(endDot(rd));
+    }
+
+    var ivAll2 = ivChips.slice();
+    if(ivOther) ivAll2.push(ivOther);
+    if(ivAll2.length) L.push(endDot(ivAll2.join('. ')));
+    if(v('crew')) L.push(endDot('Ambulance prepared with ' + v('crew')));
+
+    var tr2 = 'Patient prepared and loaded inside the ambulance';
+    if(escort) tr2 += ' with ' + escort;
+    tr2 += ' and departed to ' + (v('recvFacility')||'[receiving facility]');
+    L.push(endDot(tr2));
+
+    if(vsList.length){
+      vsList.forEach(function(x){ L.push(vsLine(x)); });
+    }
+
+    var ho2 = 'Patient handed over to ' + (handover||'ER team') + ' in ' + (v('recvFacility')||'[receiving facility]');
+    if(v('accept-doc')) ho2 += ' and received by ' + v('accept-doc');
+    ho2 += ' ' + cond;
+    L.push(endDot(ho2));
+
+    var signoff2 = unit;
+    if(backSvc) signoff2 += ' , 10-29';
+    L.push(signoff2);
+  }
+
+  var note = L.filter(Boolean).join('\n');
+  document.getElementById('output-text').textContent = note;
+  document.getElementById('output-wrap').classList.remove('hidden');
+  var ow = document.getElementById('output-wrap');
+  if(ow.scrollIntoView) ow.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function preparePrint(){
+  var title = noteType==='911' ? 'EMS Patient Care Note — Medical Assistance' : 'EMS Patient Care Note — Interfacility Transfer';
+  var pa = document.getElementById('print-area');
+  pa.innerHTML = '';
+  var h = document.createElement('h2'); h.textContent = title;
+  var meta = document.createElement('div'); meta.className='p-meta';
+  meta.textContent = 'Generated: ' + new Date().toLocaleString('en-GB') + '   ·   Unit: ' + v('unit');
+  var pre = document.createElement('pre'); pre.textContent = document.getElementById('output-text').textContent;
+  var sig = document.createElement('div'); sig.className='sig';
+  sig.innerHTML = '<div>EMS clinician signature</div><div>Receiving staff signature</div>';
+  pa.appendChild(h); pa.appendChild(meta); pa.appendChild(pre); pa.appendChild(sig);
+}
+function copyNote(){
+  var text = document.getElementById('output-text').textContent;
+  function done(){
+    var btn = document.getElementById('copy-btn');
+    btn.classList.add('copied');
+    btn.innerHTML = '&#10003; Copied';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML='&#128203; Copy to clipboard'; }, 2500);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done){
+  var ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); document.body.removeChild(ta); done();
+}
+
+applySettings();
+addVS();
+document.getElementById('medfree').dispatchEvent(new Event('change',{bubbles:true}));
+</script>
+</body>
+</html>
